@@ -1,7 +1,3 @@
-List of used SPARQL requests
-
-
-
 ### List all classes used in the default graph of an endpoint
 
 ```SPARQL
@@ -11,4 +7,79 @@ WHERE {
     ?subject a ?uri .
     ?uri rdfs:label ?label .
 }
+```
+
+### Search entities
+
+```SPARQL
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?uri ?label ?cls ?class_label
+WHERE {
+    ?uri a ?cls .
+    ?uri rdfs:label ?label .
+    FILTER(CONTAINS(LCASE(?label), 'daniel peter')) .
+    ?cls rdfs:label ?class_label .
+}
+LIMIT 20
+```
+
+### Search entities of a given class
+
+```SPARQL
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?uri ?label ?cls ?class_label
+WHERE {
+    ?uri a <https://ontome.net/ontology/c21> .
+    ?uri rdfs:label ?label .
+    FILTER(CONTAINS(LCASE(?label), 'daniel peter')) .
+    <https://ontome.net/ontology/c21> rdfs:label ?class_label .
+}
+LIMIT 20
+```
+
+### List all triples of an entity
+
+```SPARQL
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?subject ?subject_label ?subject_class ?subject_class_label ?predicate ?predicate_label ?object ?object_label ?object_class ?object_class_label (isLiteral(?object) as ?object_literal)
+WHERE {
+    {
+        <http://geovistory.org/resource/i10336093> ?predicate ?object . 
+        optional { <http://geovistory.org/resource/i10336093> rdfs:label ?subject_label . }
+        optional { 
+            <http://geovistory.org/resource/i10336093> a ?subject_class .
+            optional {
+                ?subject_class rdfs:label ?subject_class_label .
+            }
+        }
+        optional { ?predicate rdfs:label ?predicate_label . }
+        optional { ?object rdfs:label ?object_label . }
+        optional { 
+            ?object a ?object_class .
+            optional {
+                ?object_class rdfs:label ?object_class_label .
+            }
+        }
+    }
+    UNION
+    {
+        ?subject ?predicate <http://geovistory.org/resource/i10336093> . 
+        optional { ?subject rdfs:label ?subject_label . }
+        optional { 
+            ?subject a ?subject_class .
+            optional {
+                ?subject_class rdfs:label ?subject_class_label .
+            }
+        }
+        optional { ?predicate rdfs:label ?predicate_label . }
+        optional { <http://geovistory.org/resource/i10336093> rdfs:label ?object_label . }
+        optional { 
+            <http://geovistory.org/resource/i10336093> a ?object_class .
+            optional {
+                ?object_class rdfs:label ?object_class_label .
+            }
+        }
+    }
+}
+ORDER BY ASC(?predicate)
 ```
