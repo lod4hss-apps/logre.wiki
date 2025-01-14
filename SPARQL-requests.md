@@ -83,3 +83,14 @@ WHERE {
 }
 ORDER BY ASC(?predicate)
 ```
+
+### List all graph on a dataset
+
+```SPARQL
+SELECT DISTINCT ?name ?uri
+WHERE {
+    GRAPH ?uri {
+        ?uri rdfs:label ?name .
+    }
+}
+```
