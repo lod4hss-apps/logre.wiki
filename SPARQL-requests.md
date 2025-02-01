@@ -107,3 +107,25 @@ WHERE {
   ?uri rdfs:label ?name .
 }
 ```
+
+#### Requête correcte avec effectifs 
+
+```SPARQL
+SELECT ?g ?number
+WHERE
+{
+  {SELECT ?g (COUNT(*) as ?number) 
+ WHERE {
+    GRAPH ?g { ?s ?p ?o 
+    }
+ }
+ GROUP BY ?g}
+UNION
+{SELECT (COUNT(*) as ?number) ('DEFAULT' as ?g) 
+ WHERE {
+   { ?s ?p ?o 
+    }
+ }
+ }
+}
+```
