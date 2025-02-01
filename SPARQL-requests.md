@@ -86,11 +86,24 @@ ORDER BY ASC(?predicate)
 
 ### List all graph on a dataset
 
+#### Requête non correcte:
 ```SPARQL
 SELECT DISTINCT ?name ?uri
 WHERE {
     GRAPH ?uri {
         ?uri rdfs:label ?name .
     }
+}
+```
+
+#### Requête correcte
+
+```SPARQL
+SELECT DISTINCT ?name ?uri
+WHERE {
+    GRAPH ?uri {
+        ?s ?p ?o
+    }
+  ?uri rdfs:label ?name .
 }
 ```
