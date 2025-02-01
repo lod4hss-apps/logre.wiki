@@ -108,7 +108,9 @@ WHERE {
 }
 ```
 
-#### Requête correcte avec effectifs 
+
+#### Requête correcte avec effectifs 
+
 
 ```SPARQL
 SELECT ?g ?number
