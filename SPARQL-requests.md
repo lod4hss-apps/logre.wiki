@@ -125,8 +125,34 @@ UNION
 }
 ```
 
+#### Query with number of triples per graph and calculated last part of graph URI
 
-#### Requête actuelle non correcte:
+This should be done in Python: IF label THEN label ELSE last_part_of_uri
+
+```SPARQL
+SELECT ?g  ?last_part ?name ?number
+WHERE
+{
+  {SELECT ?g ?name (COUNT(*) as ?number) 
+ WHERE {
+    GRAPH ?g { ?s ?p ?o 
+    }
+    OPTIONAL {?g rdfs:label ?name .}
+ }
+ GROUP BY ?g  ?name}
+UNION
+{SELECT (COUNT(*) as ?number) ('DEFAULT' as ?name) 
+ WHERE {
+   { ?s ?p ?o 
+    }
+ }
+ }
+BIND (replace(str(?g), "^(.*)(\\/)", "") as ?last_part)  
+}
+```
+
+
+#### Requête actuelle non correcte, à remplacer:
 ```SPARQL
 SELECT DISTINCT ?name ?uri
 WHERE {
