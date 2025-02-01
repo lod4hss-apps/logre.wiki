@@ -86,48 +86,52 @@ ORDER BY ASC(?predicate)
 
 ### List all graph on a dataset
 
-#### Requête non correcte:
+
+#### Essential query
+
+```SPARQL
+SELECT DISTINCT ?uri ?name
+WHERE {
+    GRAPH ?uri {
+        ?s ?p ?o
+    }
+  OPTIONAL {?uri rdfs:label ?name .}
+}
+```
+
+
+#### Query with number of triples per graph
+
+This should be used, in order to provide the user with some basic information
+
+```SPARQL
+SELECT ?g  ?name ?number
+WHERE
+{
+  {SELECT ?g ?name (COUNT(*) as ?number) 
+ WHERE {
+    GRAPH ?g { ?s ?p ?o 
+    }
+    OPTIONAL {?g rdfs:label ?name .}
+ }
+ GROUP BY ?g  ?name}
+UNION
+{SELECT (COUNT(*) as ?number) ('DEFAULT' as ?name) 
+ WHERE {
+   { ?s ?p ?o 
+    }
+ }
+ }
+}
+```
+
+
+#### Requête actuelle non correcte:
 ```SPARQL
 SELECT DISTINCT ?name ?uri
 WHERE {
     GRAPH ?uri {
         ?uri rdfs:label ?name .
     }
-}
-```
-
-#### Requête correcte
-
-```SPARQL
-SELECT DISTINCT ?name ?uri
-WHERE {
-    GRAPH ?uri {
-        ?s ?p ?o
-    }
-  ?uri rdfs:label ?name .
-}
-```
-
-
-#### Requête correcte avec effectifs 
-
-
-```SPARQL
-SELECT ?g ?number
-WHERE
-{
-  {SELECT ?g (COUNT(*) as ?number) 
- WHERE {
-    GRAPH ?g { ?s ?p ?o 
-    }
- }
- GROUP BY ?g}
-UNION
-{SELECT (COUNT(*) as ?number) ('DEFAULT' as ?g) 
- WHERE {
-   { ?s ?p ?o 
-    }
- }
- }
 }
 ```
